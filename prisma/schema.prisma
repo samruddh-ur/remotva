@@ -1,0 +1,186 @@
+// Remotva data model — Postgres (Supabase).
+// `User.id` mirrors the Supabase Auth user id (auth.users.id).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL") // pooled connection (PgBouncer, port 6543)
+  directUrl = env("DIRECT_URL") // direct connection for migrations (port 5432)
+}
+
+enum UserRole {
+  SEEKER
+  EMPLOYER
+}
+
+enum Category {
+  ENGINEERING
+  DESIGN
+  PRODUCT
+  MARKETING
+  DATA
+  CUSTOMER_SUCCESS
+}
+
+enum Level {
+  JUNIOR
+  MID
+  SENIOR
+  STAFF
+  LEAD
+}
+
+enum EmploymentType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+}
+
+enum Stage {
+  SAVED
+  APPLIED
+  INTERVIEWING
+  OFFER
+}
+
+enum JobSource {
+  EMPLOYER
+  AGGREGATED
+}
+
+model User {
+  id        String    @id @db.Uuid // == Supabase auth.users.id
+  email     String    @unique
+  role      UserRole  @default(SEEKER)
+  name      String?
+  createdAt DateTime  @default(now())
+
+  profile      Profile?
+  companies    Company[]
+  applications Application[]
+  savedJobs    SavedJob[]
+  alerts       Alert[]
+  posts        CommunityPost[]
+}
+
+model Profile {
+  userId          String   @id @db.Uuid
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  headline        String?
+  bio             String?
+  skills          String[]
+  timezone        String?  // e.g. "UTC+1"
+  targetSalaryLow Int?
+  targetSalaryHigh Int?
+  resumeText      String?  // extracted plain text
+  resumeUrl       String?  // object-storage path
+  updatedAt       DateTime @updatedAt
+}
+
+model Company {
+  id      String @id @default(cuid())
+  name    String
+  logo    String @default("🏢")
+  about   String?
+  website String?
+  ownerId String? @db.Uuid
+  owner   User?   @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  jobs    Job[]
+  posts   CommunityPost[]
+
+  @@index([ownerId])
+}
+
+model Job {
+  id              String         @id @default(cuid())
+  slug            String         @unique
+  role            String
+  companyId       String
+  company         Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  category        Category
+  level           Level
+  type            EmploymentType
+  tags            String[]
+  salaryLow       Int
+  salaryHigh      Int
+  timezone        String
+  region          String
+  summary         String
+  about           String
+  responsibilities String[]
+  requirements    String[]
+  niceToHave      String[]
+  benefits        String[]
+  source          JobSource      @default(EMPLOYER)
+  externalId      String? // id at the aggregated source, for dedupe
+  postedAt        DateTime       @default(now())
+
+  applications Application[]
+  savedBy      SavedJob[]
+
+  @@unique([source, externalId])
+  @@index([category])
+  @@index([postedAt])
+}
+
+model Application {
+  id          String   @id @default(cuid())
+  userId      String   @db.Uuid
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jobId       String
+  job         Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  stage       Stage    @default(SAVED)
+  match       Int? // AI match score, once computed
+  resumeTuned Boolean  @default(false)
+  coverDrafted Boolean @default(false)
+  tunedResume String? // AI-generated, tailored to this job
+  coverLetter String? // AI-generated
+  nextStep    String?
+  updatedAt   DateTime @updatedAt
+  createdAt   DateTime @default(now())
+
+  @@unique([userId, jobId])
+  @@index([userId, stage])
+}
+
+model SavedJob {
+  userId  String   @db.Uuid
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jobId   String
+  job     Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  savedAt DateTime @default(now())
+
+  @@id([userId, jobId])
+}
+
+model Alert {
+  id            String   @id @default(cuid())
+  userId        String   @db.Uuid
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  minMatch      Int      @default(85)
+  minSalary     Int      @default(130)
+  minTzOverlap  Int      @default(4) // hours
+  worldwideOnly Boolean  @default(false)
+  digest        Boolean  @default(false) // true = daily digest, false = instant
+  active        Boolean  @default(true)
+  updatedAt     DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model CommunityPost {
+  id        String   @id @default(cuid())
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  companyId String
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  roleTitle String
+  quote     String
+  helpful   Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([companyId])
+}

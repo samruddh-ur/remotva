@@ -1,26 +1,286 @@
 @import "tailwindcss";
 
+/* ============================================================
+   REMOTVA — "Caramel & Cream" brand system (Landing)
+   Concierge-glass, iOS-native, system font stack.
+   Light + Dark variants; toggled via [data-theme] on <html>.
+   ============================================================ */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Core palette — LIGHT */
+  --primary: #8b5a3c; /* caramel brown */
+  --primary-deep: #6e442c; /* gradient end */
+  --ground: #fbf5ef; /* cream top */
+  --ground-2: #efe0cb; /* cream bottom */
+  --sand: #eee2d6; /* input / fill */
+  --ink: #2a2019; /* espresso text */
+  --ink-soft: rgba(42, 32, 25, 0.62);
+  --ink-faint: rgba(42, 32, 25, 0.4);
+  --accent: #c0812f; /* amber-gold */
+  --accent-strong: #a56c22;
+  --glow: rgba(233, 176, 92, 0.55); /* the "wish" glow */
+  --glow-soft: rgba(233, 176, 92, 0.16);
+  --shadow: rgba(90, 58, 34, 0.16);
+  --shadow-strong: rgba(90, 58, 34, 0.26);
+  --hairline: rgba(90, 58, 34, 0.12);
+
+  /* Concierge glass — LIGHT */
+  --glass-bg: rgba(255, 251, 246, 0.62);
+  --glass-bg-strong: rgba(255, 251, 246, 0.82);
+  --glass-border: rgba(255, 255, 255, 0.7);
+  --glass-toplight: rgba(255, 255, 255, 0.85);
+  --glass-shadow: 0 24px 60px -22px rgba(90, 58, 34, 0.34);
+
+  --nav-h: 68px;
+  color-scheme: light;
 }
 
+:root[data-theme="dark"] {
+  /* Core palette — DARK */
+  --primary: #e7b98f; /* tan */
+  --primary-deep: #c9915f;
+  --ground: #1e1813; /* espresso */
+  --ground-2: #15100c;
+  --sand: #352a21;
+  --ink: #f3e8da;
+  --ink-soft: rgba(243, 232, 218, 0.64);
+  --ink-faint: rgba(243, 232, 218, 0.4);
+  --accent: #f0c078;
+  --accent-strong: #f0c078;
+  --glow: rgba(233, 176, 92, 0.5);
+  --glow-soft: rgba(233, 176, 92, 0.14);
+  --shadow: rgba(0, 0, 0, 0.5);
+  --shadow-strong: rgba(0, 0, 0, 0.62);
+  --hairline: rgba(233, 176, 92, 0.14);
+
+  /* Concierge glass — DARK */
+  --glass-bg: rgba(40, 32, 25, 0.5);
+  --glass-bg-strong: rgba(40, 32, 25, 0.74);
+  --glass-border: rgba(233, 176, 92, 0.16);
+  --glass-toplight: rgba(255, 226, 183, 0.16);
+  --glass-shadow: 0 26px 64px -24px rgba(0, 0, 0, 0.7);
+
+  color-scheme: dark;
+}
+
+/* Map brand tokens into Tailwind's utility namespace */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-primary: var(--primary);
+  --color-primary-deep: var(--primary-deep);
+  --color-ground: var(--ground);
+  --color-ground-2: var(--ground-2);
+  --color-sand: var(--sand);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-faint: var(--ink-faint);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-hairline: var(--hairline);
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display",
+    "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+
+  --radius-xl: 22px;
+  --radius-2xl: 28px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+* {
+  border-color: var(--hairline);
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
   }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  color: var(--ink);
+  background: var(--ground);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  letter-spacing: -0.011em;
+  overflow-x: hidden;
+}
+
+/* The warm cream ground with the radial amber glow behind the hero */
+.brand-ground {
+  position: relative;
+  background:
+    radial-gradient(
+      120% 80% at 50% -8%,
+      var(--glow-soft) 0%,
+      transparent 55%
+    ),
+    linear-gradient(180deg, var(--ground) 0%, var(--ground-2) 100%);
+}
+
+::selection {
+  background: var(--glow);
+  color: var(--ink);
+}
+
+/* ---------- Concierge glass ---------- */
+.glass {
+  position: relative;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  box-shadow: var(--glass-shadow);
+  border-radius: var(--radius-2xl);
+}
+.glass-strong {
+  background: var(--glass-bg-strong);
+}
+/* inner top-light highlight */
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    180deg,
+    var(--glass-toplight),
+    transparent 42%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Raised warm card (app-flavored) */
+.card-warm {
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 1px 0 var(--glass-toplight) inset,
+    0 18px 40px -26px var(--shadow-strong);
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  border-radius: 999px;
+  padding: 0.72rem 1.35rem;
+  transition: transform 0.18s ease, box-shadow 0.25s ease, background 0.25s ease;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn:active {
+  transform: translateY(1px) scale(0.99);
+}
+.btn-primary {
+  color: #fff5ea;
+  background: linear-gradient(180deg, var(--primary) 0%, var(--primary-deep) 100%);
+  box-shadow: 0 10px 26px -10px var(--shadow-strong),
+    0 1px 0 rgba(255, 255, 255, 0.22) inset;
+}
+:root[data-theme="dark"] .btn-primary {
+  color: #241a12;
+}
+.btn-primary:hover {
+  box-shadow: 0 16px 34px -12px var(--shadow-strong),
+    0 0 0 4px var(--glow-soft), 0 1px 0 rgba(255, 255, 255, 0.22) inset;
+}
+.btn-ghost {
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--hairline);
+}
+.btn-ghost:hover {
+  background: var(--sand);
+}
+
+/* Amber-gold "wish granted" accent glow — used sparingly */
+.wish-glow {
+  box-shadow: 0 0 0 1px rgba(233, 176, 92, 0.35),
+    0 12px 40px -8px var(--glow);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.32rem 0.7rem;
+  border-radius: 999px;
+  background: var(--sand);
+  color: var(--ink-soft);
+  border: 1px solid var(--hairline);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.eyebrow {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-strong);
+}
+
+/* subtle diagonal sheen (glossy cover feel) */
+.sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    115deg,
+    rgba(255, 255, 255, 0.28) 0%,
+    rgba(255, 255, 255, 0) 34%
+  );
+  pointer-events: none;
+}
+
+/* ---------- Motion ---------- */
+@keyframes floaty {
+  0%, 100% { transform: translateY(0) rotate(-0.6deg); }
+  50% { transform: translateY(-14px) rotate(0.4deg); }
+}
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.7; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.float { animation: floaty 7s ease-in-out infinite; }
+.rise { animation: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* marquee for the logo strip */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 26s linear infinite;
 }

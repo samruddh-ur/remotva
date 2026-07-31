@@ -64,6 +64,25 @@ create or replace trigger on_auth_user_created
   for each row execute function public.handle_new_user();
 ```
 
+## 6. Enable Google sign-in (optional but recommended)
+
+The "Continue with Google" button is already in the UI and wired to the
+`/auth/callback` route — you just need to turn the provider on:
+
+1. In **Google Cloud Console** → *APIs & Services → Credentials*, create an
+   **OAuth 2.0 Client ID** (type: Web application).
+   - Authorized redirect URI:
+     `https://<project-ref>.supabase.co/auth/v1/callback`
+2. Copy the **Client ID** and **Client Secret**.
+3. In Supabase → **Authentication → Providers → Google**, paste them and enable.
+4. In Supabase → **Authentication → URL Configuration**, add your app URLs to
+   **Redirect URLs**:
+   - `http://localhost:3000/auth/callback` (dev)
+   - `https://<your-domain>/auth/callback` (prod)
+
+That's it — the button will start the OAuth flow. (Email/password works with
+no extra setup.)
+
 ## What's already wired in the code
 
 - `prisma/schema.prisma` — full domain model (users, profiles, companies,

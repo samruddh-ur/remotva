@@ -70,6 +70,22 @@ export async function signUp(
   redirect(next);
 }
 
+export async function signInWithGoogle(formData: FormData) {
+  if (!isSupabaseConfigured()) return;
+
+  const next = safeNext(formData.get("next"));
+  const origin = (await headers()).get("origin") ?? "";
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: {
+      redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}`,
+    },
+  });
+  if (error) throw new Error(error.message);
+  if (data.url) redirect(data.url); // hand off to Google's consent screen
+}
+
 export async function signOut() {
   if (isSupabaseConfigured()) {
     const supabase = await createClient();

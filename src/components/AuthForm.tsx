@@ -2,10 +2,10 @@
 
 import { useActionState } from "react";
 import Link from "next/link";
-import { signIn, signUp } from "@/lib/actions/auth";
+import { signIn, signUp, signInWithGoogle } from "@/lib/actions/auth";
 import type { AuthState } from "@/lib/actions/types";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { IconArrow, IconCheck } from "./icons";
+import { IconArrow, IconCheck, IconGoogle } from "./icons";
 
 const inputClass =
   "w-full rounded-[14px] border border-hairline bg-sand px-4 py-3 text-[15px] text-ink outline-none transition placeholder:text-ink-faint focus:border-[color:var(--accent)] focus:ring-4 focus:ring-[color:var(--glow-soft)]";
@@ -25,8 +25,10 @@ export default function AuthForm({
   );
   const configured = isSupabaseConfigured();
 
+  const verb = mode === "login" ? "Sign in" : "Sign up";
+
   return (
-    <form action={formAction} className="space-y-4">
+    <div className="space-y-4">
       {!configured && (
         <p className="rounded-[14px] border border-hairline bg-sand/60 px-3.5 py-3 text-[12.5px] leading-relaxed text-ink-soft">
           Accounts aren&apos;t connected yet — add your Supabase credentials to{" "}
@@ -36,6 +38,26 @@ export default function AuthForm({
         </p>
       )}
 
+      {/* Google OAuth */}
+      <form action={signInWithGoogle}>
+        <input type="hidden" name="next" value={next} />
+        <button
+          type="submit"
+          disabled={!configured}
+          className="btn w-full border border-hairline text-[15px] disabled:opacity-50"
+          style={{ background: "var(--glass-bg-strong)", color: "var(--ink)" }}
+        >
+          <IconGoogle className="h-5 w-5" /> {verb} with Google
+        </button>
+      </form>
+
+      <div className="flex items-center gap-3 py-0.5 text-[12px] font-medium text-ink-faint">
+        <span className="h-px flex-1 bg-hairline" />
+        or with email
+        <span className="h-px flex-1 bg-hairline" />
+      </div>
+
+      <form action={formAction} className="space-y-4">
       {mode === "signup" && (
         <div>
           <label htmlFor="name" className={labelClass}>
@@ -111,6 +133,8 @@ export default function AuthForm({
         {!pending && <IconArrow className="h-4 w-4" />}
       </button>
 
+      </form>
+
       <p className="pt-1 text-center text-[13.5px] text-ink-soft">
         {mode === "login" ? (
           <>
@@ -134,6 +158,6 @@ export default function AuthForm({
           </>
         )}
       </p>
-    </form>
+    </div>
   );
 }

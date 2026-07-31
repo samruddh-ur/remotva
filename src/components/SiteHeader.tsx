@@ -45,12 +45,12 @@ export default function SiteHeader() {
         <div className="flex items-center gap-2">
           <ThemeToggle />
           <Link
-            href="/post"
+            href="/login"
             className="hidden text-[14px] font-semibold text-ink-soft transition hover:text-ink sm:inline"
           >
-            Post a job
+            Sign in
           </Link>
-          <Link href="/jobs" className="btn btn-primary text-[14px]">
+          <Link href="/signup" className="btn btn-primary text-[14px]">
             Get started
           </Link>
         </div>

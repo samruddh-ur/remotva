@@ -12,6 +12,7 @@ import {
   IconChat,
   IconMatch,
 } from "./icons";
+import { signOut } from "@/lib/actions/auth";
 
 const nav = [
   { href: "/dashboard", label: "Overview", icon: IconDashboard },
@@ -75,6 +76,14 @@ export default function DashboardShell({
             <IconMatch className="h-[18px] w-[18px]" />
             Find new roles
           </Link>
+          <form action={signOut} className="mt-1">
+            <button
+              type="submit"
+              className="w-full rounded-[14px] px-3 py-2.5 text-left text-[13.5px] font-medium text-ink-soft transition hover:text-ink"
+            >
+              Sign out
+            </button>
+          </form>
         </div>
       </aside>
 

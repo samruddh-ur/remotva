@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { jobs, categories, type Category } from "@/data/jobs";
+import { categories, type Category, type Job } from "@/data/jobs";
 import JobCard from "./JobCard";
 import { IconMatch, IconGlobe } from "./icons";
 
@@ -13,7 +13,13 @@ const sortOptions: { key: Sort; label: string }[] = [
   { key: "salary", label: "Salary" },
 ];
 
-export default function JobBoard({ initialQuery = "" }: { initialQuery?: string }) {
+export default function JobBoard({
+  initialQuery = "",
+  jobs,
+}: {
+  initialQuery?: string;
+  jobs: Job[];
+}) {
   const [query, setQuery] = useState(initialQuery);
   const [activeCats, setActiveCats] = useState<Category[]>([]);
   const [remoteOnly, setRemoteOnly] = useState(false);

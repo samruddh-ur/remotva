@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import JobBoard from "@/components/JobBoard";
+import { getJobs } from "@/lib/data/jobs";
 
 export const metadata: Metadata = {
   title: "Find remote jobs · Remotva",
@@ -15,11 +16,12 @@ export default async function JobsPage({
   searchParams: Promise<{ q?: string }>;
 }) {
   const { q } = await searchParams;
+  const jobs = await getJobs();
 
   return (
     <div className="relative min-h-screen">
       <SiteHeader />
-      <JobBoard initialQuery={q ?? ""} />
+      <JobBoard initialQuery={q ?? ""} jobs={jobs} />
       <SiteFooter />
     </div>
   );

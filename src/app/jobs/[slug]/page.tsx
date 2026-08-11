@@ -5,10 +5,12 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import ApplyPanel from "@/components/ApplyPanel";
 import JobCard from "@/components/JobCard";
-import { jobs, getJob, postedLabel } from "@/data/jobs";
+import { postedLabel } from "@/data/jobs";
+import { getJobs, getJobBySlug } from "@/lib/data/jobs";
 import { IconCheck, IconArrow, IconSkill } from "@/components/icons";
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const jobs = await getJobs();
   return jobs.map((j) => ({ slug: j.slug }));
 }
 
@@ -18,7 +20,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const job = getJob(slug);
+  const job = await getJobBySlug(slug);
   if (!job) return { title: "Role not found · Remotva" };
   return {
     title: `${job.role} at ${job.company} · Remotva`,
@@ -56,13 +58,14 @@ export default async function JobDetail({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const job = getJob(slug);
+  const job = await getJobBySlug(slug);
   if (!job) notFound();
 
-  const similar = jobs
+  const all = await getJobs();
+  const similar = all
     .filter((j) => j.id !== job.id && j.category === job.category)
     .slice(0, 2);
-  const fallback = jobs.filter((j) => j.id !== job.id).slice(0, 2);
+  const fallback = all.filter((j) => j.id !== job.id).slice(0, 2);
   const related = similar.length > 0 ? similar : fallback;
 
   return (

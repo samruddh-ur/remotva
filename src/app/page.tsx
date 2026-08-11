@@ -3,7 +3,7 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import PhoneMock from "@/components/PhoneMock";
 import JobCard from "@/components/JobCard";
-import { jobs } from "@/data/jobs";
+import { getJobs } from "@/lib/data/jobs";
 import {
   IconMatch,
   IconResume,
@@ -84,7 +84,8 @@ const steps = [
   },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const jobs = await getJobs();
   return (
     <div className="relative">
       <SiteHeader />

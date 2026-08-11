@@ -83,6 +83,36 @@ The "Continue with Google" button is already in the UI and wired to the
 That's it — the button will start the OAuth flow. (Email/password works with
 no extra setup.)
 
+## 7. Enquiry form (Formspree) — optional
+
+The **Talk to us** page (`/contact`) posts to Formspree, so enquiries land in
+your inbox with no backend:
+
+1. Create a form at <https://formspree.io> and copy its endpoint
+   `https://formspree.io/f/<id>`.
+2. Put just the `<id>` in `NEXT_PUBLIC_FORMSPREE_ID` (in `.env` locally, and in
+   Netlify env vars for production).
+
+Until it's set, the form shows a friendly "not connected yet" notice.
+
+## 8. Deploy to Netlify
+
+The app is Netlify-ready (`netlify.toml` + the official Next.js plugin, so
+server actions / Claude / Supabase run in Netlify Functions — secrets stay
+server-side).
+
+1. Push this repo to GitHub and **Import** it in Netlify (build command and
+   plugin are picked up from `netlify.toml`).
+2. In **Site settings → Environment variables**, add everything from your
+   `.env` (Netlify never reads your local `.env`).
+3. Apply migrations to your production database once, from your machine:
+   ```bash
+   npx prisma migrate deploy
+   ```
+4. Update Supabase → **Authentication → URL Configuration** redirect URLs and
+   your Google OAuth client to use the real domain
+   (`https://store.trishulaero.com/auth/callback`, or your Remotva domain).
+
 ## What's already wired in the code
 
 - `prisma/schema.prisma` — full domain model (users, profiles, companies,

@@ -1,0 +1,17 @@
+# Netlify deploy config for the Remotva Next.js app.
+# The official plugin gives Next.js SSR + server actions on Netlify Functions,
+# so the Claude/Supabase calls run server-side (secrets stay safe).
+
+[build]
+  command = "npm run build"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
+# Set these in the Netlify dashboard (Site settings → Environment variables),
+# NOT here — this file is committed:
+#   DATABASE_URL, DIRECT_URL
+#   NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY
+#   SUPABASE_SERVICE_ROLE_KEY
+#   NEXT_PUBLIC_FORMSPREE_ID
+#   ANTHROPIC_API_KEY   (Phase 3)

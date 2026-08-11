@@ -397,14 +397,14 @@ export default function Home() {
                   Post a job <IconArrow className="h-4 w-4" />
                 </Link>
                 <Link
-                  href="/jobs"
+                  href="/contact"
                   className="btn text-[15px]"
                   style={{
                     color: "#fdf3e7",
                     border: "1px solid rgba(253,243,231,0.35)",
                   }}
                 >
-                  Browse candidates
+                  Talk to us
                 </Link>
               </div>
             </div>

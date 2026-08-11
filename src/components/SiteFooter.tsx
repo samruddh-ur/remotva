@@ -17,7 +17,7 @@ const columns = [
       { label: "Post a job", href: "/post" },
       { label: "For teams", href: "/#companies" },
       { label: "Pricing", href: "/#companies" },
-      { label: "Contact", href: "/#companies" },
+      { label: "Contact", href: "/contact" },
     ],
   },
   {

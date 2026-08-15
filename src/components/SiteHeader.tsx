@@ -23,8 +23,8 @@ export function BrandMark() {
 
 const navLinks = [
   { href: "/jobs", label: "Find jobs" },
-  { href: "/#features", label: "Features" },
   { href: "/dashboard", label: "Dashboard" },
+  { href: "/pricing", label: "Pricing" },
   { href: "/#companies", label: "For companies" },
 ];
 

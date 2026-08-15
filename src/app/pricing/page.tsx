@@ -3,6 +3,8 @@ import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import { IconCheck, IconArrow, IconBolt } from "@/components/icons";
+import { createCheckoutSession } from "@/lib/actions/checkout";
+import type { PaidPlan } from "@/lib/stripe/config";
 
 export const metadata: Metadata = {
   title: "Pricing · Remotva",
@@ -44,6 +46,7 @@ type Plan = {
   blurb: string;
   cta: string;
   href: string;
+  planKey?: PaidPlan; // paid plans check out via Stripe
   features: [string, string][];
 };
 
@@ -81,6 +84,7 @@ const plans: Plan[] = [
       "For one important hire that needs more reach, more applicants and stronger visibility.",
     cta: "Choose Growth",
     href: "/post",
+    planKey: "growth",
     features: [
       ["Talent reach", "Email push to matches"],
       ["Job posts", "1 post"],
@@ -103,6 +107,7 @@ const plans: Plan[] = [
       "For teams hiring continuously who want predictable cost per post and higher throughput.",
     cta: "Choose Scale",
     href: "/contact",
+    planKey: "scale",
     features: [
       ["Talent reach", "Priority push + featured"],
       ["Active posts", "20 at once"],
@@ -224,15 +229,29 @@ function PlanCard({ plan }: { plan: Plan }) {
         ))}
       </div>
 
-      <Link
-        href={plan.href}
-        className={`mt-6 text-[14px] ${
-          plan.highlight ? "btn btn-primary" : "btn btn-ghost"
-        }`}
-      >
-        {plan.cta}
-        {plan.highlight && <IconArrow className="h-4 w-4" />}
-      </Link>
+      {plan.planKey ? (
+        <form action={createCheckoutSession} className="mt-6">
+          <input type="hidden" name="plan" value={plan.planKey} />
+          <button
+            type="submit"
+            className={`w-full text-[14px] ${
+              plan.highlight ? "btn btn-primary" : "btn btn-ghost"
+            }`}
+          >
+            {plan.cta}
+            {plan.highlight && <IconArrow className="h-4 w-4" />}
+          </button>
+        </form>
+      ) : (
+        <Link
+          href={plan.href}
+          className={`mt-6 text-[14px] ${
+            plan.highlight ? "btn btn-primary" : "btn btn-ghost"
+          }`}
+        >
+          {plan.cta}
+        </Link>
+      )}
     </div>
   );
 }

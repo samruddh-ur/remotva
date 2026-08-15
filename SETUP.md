@@ -95,7 +95,20 @@ your inbox with no backend:
 
 Until it's set, the form shows a friendly "not connected yet" notice.
 
-## 8. Deploy to Netlify
+## 8. Payments (Stripe) — optional
+
+The `/pricing` **Growth** and **Scale** buttons start a Stripe Checkout
+session. Until Stripe is set, they fall back to the post/sign-up flow.
+
+1. In the **Stripe dashboard**, grab your **Secret key** → `STRIPE_SECRET_KEY`.
+2. Add a webhook endpoint pointing at `https://<domain>/api/stripe/webhook`,
+   subscribe to `checkout.session.completed` / `invoice.paid` /
+   `customer.subscription.deleted`, and copy its signing secret →
+   `STRIPE_WEBHOOK_SECRET`.
+3. Prices are defined server-side in `src/lib/stripe/config.ts`
+   (Growth $49 one-time, Scale $358/mo) — edit there to change them.
+
+## 9. Deploy to Netlify
 
 The app is Netlify-ready (`netlify.toml` + the official Next.js plugin, so
 server actions / Claude / Supabase run in Netlify Functions — secrets stay

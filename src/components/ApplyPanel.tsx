@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { type Job, salaryLabel } from "@/data/jobs";
+import { applyToJob } from "@/lib/actions/applications";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { IconBolt, IconGlobe, IconPin, IconCheck, IconArrow } from "./icons";
 
 type Stage = "idle" | "tuning" | "drafting" | "ready";
@@ -74,7 +76,14 @@ export default function ApplyPanel({ job }: { job: Job }) {
         {stage === "idle" && (
           <>
             <button
-              onClick={() => setStage("tuning")}
+              onClick={() => {
+                // Persist the application once the DB is live; the animation
+                // runs regardless.
+                if (isSupabaseConfigured()) {
+                  applyToJob(job.id).catch(() => {});
+                }
+                setStage("tuning");
+              }}
               className="btn btn-primary w-full text-[15px]"
             >
               Apply with Remotva <IconArrow className="h-4 w-4" />

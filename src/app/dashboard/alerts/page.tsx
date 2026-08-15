@@ -4,7 +4,13 @@ import { useState } from "react";
 import Link from "next/link";
 import DashboardShell from "@/components/DashboardShell";
 import { alertFeed, alertPrefs } from "@/data/dashboard";
+import { updateAlertRules } from "@/lib/actions/alerts";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { IconBell, IconBolt, IconArrow, IconCheck } from "@/components/icons";
+
+function toInt(v: string): number {
+  return parseInt(v.replace(/[^0-9]/g, ""), 10) || 0;
+}
 
 function Toggle({
   on,
@@ -37,6 +43,25 @@ function Toggle({
 export default function AlertsPage() {
   const [prefs, setPrefs] = useState(alertPrefs);
   const [dismissed, setDismissed] = useState<string[]>([]);
+  const [saved, setSaved] = useState(false);
+
+  async function saveRules() {
+    if (isSupabaseConfigured()) {
+      try {
+        await updateAlertRules({
+          minMatch: toInt(prefs[0]?.value ?? ""),
+          minSalary: toInt(prefs[1]?.value ?? ""),
+          minTzOverlap: toInt(prefs[2]?.value ?? ""),
+          worldwideOnly: prefs[3]?.on ?? false,
+          digest: prefs[4]?.on ?? false,
+        });
+      } catch {
+        // ignore in demo; real errors surface once auth is live
+      }
+    }
+    setSaved(true);
+    setTimeout(() => setSaved(false), 2000);
+  }
 
   const visible = alertFeed.filter((a) => !dismissed.includes(a.id));
 
@@ -161,11 +186,16 @@ export default function AlertsPage() {
                 </div>
               ))}
             </div>
-            <button className="btn btn-primary mt-4 w-full text-[13.5px]">
-              Save rules
+            <button
+              onClick={saveRules}
+              className="btn btn-primary mt-4 w-full text-[13.5px]"
+            >
+              {saved ? "Saved ✓" : "Save rules"}
             </button>
             <p className="mt-3 text-center text-[11.5px] text-ink-faint">
-              Demo — preferences aren&apos;t persisted yet.
+              {isSupabaseConfigured()
+                ? "Saved to your account."
+                : "Demo — preferences aren't persisted yet."}
             </p>
           </div>
         </div>

@@ -18,6 +18,28 @@ function slugify(role: string, company: string) {
     .replace(/(^-|-$)/g, "");
 }
 
+// The form submits human labels; the DB stores enum values.
+const toCategory: Record<string, Category> = {
+  Engineering: "ENGINEERING",
+  Design: "DESIGN",
+  Product: "PRODUCT",
+  Marketing: "MARKETING",
+  Data: "DATA",
+  "Customer Success": "CUSTOMER_SUCCESS",
+};
+const toLevel: Record<string, Level> = {
+  Junior: "JUNIOR",
+  Mid: "MID",
+  Senior: "SENIOR",
+  Staff: "STAFF",
+  Lead: "LEAD",
+};
+const toType: Record<string, EmploymentType> = {
+  "Full-time": "FULL_TIME",
+  "Part-time": "PART_TIME",
+  Contract: "CONTRACT",
+};
+
 export async function createJob(formData: FormData) {
   if (!isSupabaseConfigured())
     throw new Error("Database not connected yet — see SETUP.md.");
@@ -42,9 +64,9 @@ export async function createJob(formData: FormData) {
       slug: `${slugify(role, companyName)}-${Date.now().toString(36)}`,
       role,
       companyId: company.id,
-      category: String(formData.get("category") ?? "ENGINEERING") as Category,
-      level: String(formData.get("level") ?? "MID") as Level,
-      type: String(formData.get("type") ?? "FULL_TIME") as EmploymentType,
+      category: toCategory[String(formData.get("category"))] ?? "ENGINEERING",
+      level: toLevel[String(formData.get("level"))] ?? "MID",
+      type: toType[String(formData.get("type"))] ?? "FULL_TIME",
       tags,
       salaryLow: Number(formData.get("salaryLow") ?? 0),
       salaryHigh: Number(formData.get("salaryHigh") ?? 0),

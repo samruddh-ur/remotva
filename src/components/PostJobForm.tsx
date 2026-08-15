@@ -1,8 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { categories } from "@/data/jobs";
+import { createJob } from "@/lib/actions/jobs";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { IconCheck, IconArrow, IconBolt } from "./icons";
 
 const inputClass =
@@ -13,12 +16,34 @@ const levels = ["Junior", "Mid", "Senior", "Staff", "Lead"];
 const types = ["Full-time", "Part-time", "Contract"];
 
 export default function PostJobForm() {
+  const router = useRouter();
   const [posted, setPosted] = useState(false);
   const [role, setRole] = useState("");
   const [company, setCompany] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const form = e.currentTarget;
+
+    // Once the DB is live, persist the role; otherwise show the demo success.
+    if (isSupabaseConfigured()) {
+      setSubmitting(true);
+      setError(null);
+      try {
+        const { slug } = await createJob(new FormData(form));
+        router.push(`/jobs/${slug}`);
+        return;
+      } catch (err) {
+        setError(
+          err instanceof Error ? err.message : "Could not publish the role."
+        );
+        setSubmitting(false);
+        return;
+      }
+    }
+
     setPosted(true);
     if (typeof window !== "undefined") {
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -94,7 +119,7 @@ export default function PostJobForm() {
                 Role title
               </label>
               <input
-                id="role"
+                id="role" name="role"
                 required
                 value={role}
                 onChange={(e) => setRole(e.target.value)}
@@ -107,7 +132,7 @@ export default function PostJobForm() {
                 Company
               </label>
               <input
-                id="company"
+                id="company" name="company"
                 required
                 value={company}
                 onChange={(e) => setCompany(e.target.value)}
@@ -122,7 +147,7 @@ export default function PostJobForm() {
               <label htmlFor="category" className={labelClass}>
                 Category
               </label>
-              <select id="category" className={inputClass} defaultValue="">
+              <select id="category" name="category" className={inputClass} defaultValue="">
                 <option value="" disabled>
                   Select…
                 </option>
@@ -137,7 +162,7 @@ export default function PostJobForm() {
               <label htmlFor="level" className={labelClass}>
                 Level
               </label>
-              <select id="level" className={inputClass} defaultValue="Senior">
+              <select id="level" name="level" className={inputClass} defaultValue="Senior">
                 {levels.map((l) => (
                   <option key={l} value={l}>
                     {l}
@@ -149,7 +174,7 @@ export default function PostJobForm() {
               <label htmlFor="type" className={labelClass}>
                 Type
               </label>
-              <select id="type" className={inputClass} defaultValue="Full-time">
+              <select id="type" name="type" className={inputClass} defaultValue="Full-time">
                 {types.map((t) => (
                   <option key={t} value={t}>
                     {t}
@@ -165,7 +190,7 @@ export default function PostJobForm() {
                 Eligible region
               </label>
               <input
-                id="region"
+                id="region" name="region"
                 placeholder="e.g. Worldwide, Americas + EU"
                 className={inputClass}
               />
@@ -175,7 +200,7 @@ export default function PostJobForm() {
                 Time-zone window
               </label>
               <input
-                id="timezone"
+                id="timezone" name="timezone"
                 placeholder="e.g. UTC−3 to UTC+3"
                 className={inputClass}
               />
@@ -188,7 +213,7 @@ export default function PostJobForm() {
                 Salary min (USD/yr)
               </label>
               <input
-                id="salaryLow"
+                id="salaryLow" name="salaryLow"
                 type="number"
                 inputMode="numeric"
                 placeholder="120000"
@@ -200,7 +225,7 @@ export default function PostJobForm() {
                 Salary max (USD/yr)
               </label>
               <input
-                id="salaryHigh"
+                id="salaryHigh" name="salaryHigh"
                 type="number"
                 inputMode="numeric"
                 placeholder="160000"
@@ -217,7 +242,7 @@ export default function PostJobForm() {
               </span>
             </label>
             <input
-              id="tags"
+              id="tags" name="tags"
               placeholder="Figma, Design systems, Prototyping"
               className={inputClass}
             />
@@ -228,7 +253,7 @@ export default function PostJobForm() {
               Role description
             </label>
             <textarea
-              id="description"
+              id="description" name="description"
               rows={6}
               placeholder="What the role involves, who you're looking for, and what makes your team a great remote place to work…"
               className={`${inputClass} resize-y`}
@@ -253,9 +278,23 @@ export default function PostJobForm() {
           </div>
         </div>
 
+        {error && (
+          <p
+            className="mt-5 rounded-[14px] px-3.5 py-3 text-[13px] font-medium"
+            style={{ background: "rgba(194,107,74,0.12)", color: "#b5502f" }}
+          >
+            {error}
+          </p>
+        )}
+
         <div className="mt-7 flex flex-wrap items-center gap-3">
-          <button type="submit" className="btn btn-primary px-7 text-[15px]">
-            Publish role <IconArrow className="h-4 w-4" />
+          <button
+            type="submit"
+            disabled={submitting}
+            className="btn btn-primary px-7 text-[15px] disabled:opacity-60"
+          >
+            {submitting ? "Publishing…" : "Publish role"}
+            {!submitting && <IconArrow className="h-4 w-4" />}
           </button>
           <Link href="/jobs" className="btn btn-ghost text-[15px]">
             Cancel

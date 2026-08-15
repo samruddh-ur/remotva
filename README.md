@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Remotva
 
-## Getting Started
+Your remote-career concierge — an AI-assisted platform for remote job search
+and hiring. Job seekers get AI matching, resume optimization, cover letters, an
+application tracker, salary insight and skill-gap analysis; companies post
+genuinely-remote roles and reach only candidates who fit on skills and time
+zone.
 
-First, run the development server:
+## Stack
+
+- **Next.js 16** (App Router, TypeScript) + **Tailwind v4**
+- **Supabase** — Postgres + Auth (Google OAuth) + storage
+- **Prisma** (v6) — schema + queries
+- **Formspree** — enquiry form
+- **Stripe** — job-posting checkout
+- **Netlify** — hosting (SSR / server actions on Netlify Functions)
+
+The app runs on bundled **mock data** until you provision the backend, then
+transparently switches to live data. See [SETUP.md](SETUP.md).
+
+## Develop
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev            # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Backend / deploy
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Follow [SETUP.md](SETUP.md): create the Supabase project, fill `.env`
+(from `.env.example`), then:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run db:migrate     # create tables
+npm run db:seed        # load demo data
+```
 
-## Learn More
+Deploy to Netlify by importing this repo (build + plugin come from
+`netlify.toml`); set the same env vars in the Netlify dashboard.
 
-To learn more about Next.js, take a look at the following resources:
+## Scripts
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Script | Purpose |
+| --- | --- |
+| `npm run dev` | Dev server |
+| `npm run build` | Production build |
+| `npm run db:migrate` | Apply Prisma migrations |
+| `npm run db:seed` | Seed demo data |
+| `npm run db:studio` | Prisma Studio |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Status
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Front end is complete. Backend wiring (auth, persistence, Stripe, Claude AI)
+is gated behind credentials and turns on as each is configured — see the
+"Status" section of [SETUP.md](SETUP.md).

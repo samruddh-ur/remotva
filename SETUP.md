@@ -95,7 +95,21 @@ your inbox with no backend:
 
 Until it's set, the form shows a friendly "not connected yet" notice.
 
-## 8. Payments (Stripe) — optional
+## 8. AI resume analysis (Google Gemini — free) — recommended
+
+The onboarding flow scores the candidate's resume/profile with real AI. It
+uses **Google Gemini's free tier**; without a key it falls back to a built-in
+mock so the flow still works.
+
+1. Go to <https://aistudio.google.com/apikey> (sign in with a Google account)
+   and **Create API key** — the free tier needs no credit card.
+2. Put it in `.env` (and Netlify env) as `GEMINI_API_KEY`.
+3. Optional: set `GEMINI_MODEL` (defaults to `gemini-2.0-flash`).
+
+The results screen shows "Analysed live by AI (Gemini)" once it's active.
+The key is only ever used server-side — never exposed to the browser.
+
+## 9. Payments (Stripe) — optional
 
 The `/pricing` **Growth** and **Scale** buttons start a Stripe Checkout
 session. Until Stripe is set, they fall back to the post/sign-up flow.
@@ -108,7 +122,7 @@ session. Until Stripe is set, they fall back to the post/sign-up flow.
 3. Prices are defined server-side in `src/lib/stripe/config.ts`
    (Growth $49 one-time, Scale $358/mo) — edit there to change them.
 
-## 9. Deploy to Netlify
+## 10. Deploy to Netlify
 
 The app is Netlify-ready (`netlify.toml` + the official Next.js plugin, so
 server actions / Claude / Supabase run in Netlify Functions — secrets stay

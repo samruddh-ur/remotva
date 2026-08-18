@@ -3,12 +3,11 @@
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { categories, type Job } from "@/data/jobs";
+import { matchJobsToProfile, type SeekerProfile } from "@/lib/resume";
 import {
-  analyzeResume,
-  matchJobsToProfile,
-  type SeekerProfile,
-  type ResumeAnalysis,
-} from "@/lib/resume";
+  analyzeResumeAction,
+  type AnalysisResult,
+} from "@/lib/actions/analyze";
 import { saveOnboarding } from "@/lib/actions/profile";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import JobCard from "./JobCard";
@@ -82,7 +81,7 @@ const STEPS = ["About you", "Skills & projects", "Preferences", "Resume"];
 export default function OnboardingWizard({ jobs }: { jobs: Job[] }) {
   const [step, setStep] = useState(0);
   const [analyzing, setAnalyzing] = useState(false);
-  const [analysis, setAnalysis] = useState<ResumeAnalysis | null>(null);
+  const [analysis, setAnalysis] = useState<AnalysisResult | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   // profile state
@@ -124,16 +123,17 @@ export default function OnboardingWizard({ jobs }: { jobs: Job[] }) {
     step === 2 ||
     step === 3;
 
-  function runAnalysis() {
+  async function runAnalysis() {
     setAnalyzing(true);
     if (isSupabaseConfigured()) {
       saveOnboarding(profile).catch(() => {});
     }
-    // simulate the AI engine working
-    setTimeout(() => {
-      setAnalysis(analyzeResume(profile));
+    try {
+      const result = await analyzeResumeAction(profile);
+      setAnalysis(result);
+    } finally {
       setAnalyzing(false);
-    }, 1400);
+    }
   }
 
   // ---------- results ----------
@@ -261,11 +261,11 @@ export default function OnboardingWizard({ jobs }: { jobs: Job[] }) {
               Browse all roles
             </Link>
           </div>
-          {!isSupabaseConfigured() && (
-            <p className="mt-5 text-center text-[12px] text-ink-faint">
-              Demo — AI analysis is mocked and your profile isn&apos;t saved yet.
-            </p>
-          )}
+          <p className="mt-5 text-center text-[12px] text-ink-faint">
+            {analysis.source === "ai"
+              ? "Analysed live by AI (Gemini)."
+              : "Demo — analysis is simulated. Add a free GEMINI_API_KEY to enable real AI."}
+          </p>
         </div>
       </div>
     );

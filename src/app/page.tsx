@@ -426,7 +426,7 @@ export default async function Home() {
             today. Free to start — no résumé black holes.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <Link href="/jobs" className="btn btn-primary px-7 text-[16px]">
+            <Link href="/signup" className="btn btn-primary px-7 text-[16px]">
               Get started free <IconArrow className="h-4 w-4" />
             </Link>
             <Link href="/#features" className="btn btn-ghost px-7 text-[16px]">

@@ -15,7 +15,7 @@ export default async function SignupPage({
       title="Start with Remotva"
       subtitle="Build your profile in two minutes and see your first ranked matches today."
     >
-      <AuthForm mode="signup" next={next ?? "/dashboard"} />
+      <AuthForm mode="signup" next={next ?? "/onboarding"} />
     </AuthShell>
   );
 }

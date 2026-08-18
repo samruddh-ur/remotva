@@ -41,7 +41,7 @@ export async function updateSession(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   // Gate the app area behind auth once Supabase is live.
-  const protectedPrefixes = ["/dashboard", "/post"];
+  const protectedPrefixes = ["/dashboard", "/post", "/onboarding"];
   const needsAuth = protectedPrefixes.some((p) =>
     request.nextUrl.pathname.startsWith(p)
   );

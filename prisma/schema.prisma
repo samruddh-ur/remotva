@@ -77,6 +77,17 @@ model Profile {
   targetSalaryHigh Int?
   resumeText      String?  // extracted plain text
   resumeUrl       String?  // object-storage path
+  resumeScore     Int?     // latest AI resume score
+
+  // onboarding answers
+  domain          String?
+  experienceLevel String?  // "fresher" | "experienced"
+  yearsExperience Int?
+  projects        String?
+  location        String?
+  workPreference  String?  // "Remote" | "Hybrid" | "Onsite"
+  languages       String[]
+
   updatedAt       DateTime @updatedAt
 }
 

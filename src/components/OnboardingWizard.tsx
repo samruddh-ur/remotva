@@ -97,6 +97,7 @@ export default function OnboardingWizard({ jobs }: { jobs: Job[] }) {
     useState<SeekerProfile["workPreference"]>("Remote");
   const [languages, setLanguages] = useState<string[]>([]);
   const [resumeName, setResumeName] = useState<string | undefined>();
+  const [resumeFile, setResumeFile] = useState<File | null>(null);
 
   const profile: SeekerProfile = {
     experienceLevel,
@@ -129,7 +130,9 @@ export default function OnboardingWizard({ jobs }: { jobs: Job[] }) {
       saveOnboarding(profile).catch(() => {});
     }
     try {
-      const result = await analyzeResumeAction(profile);
+      const fd = new FormData();
+      if (resumeFile) fd.append("resume", resumeFile);
+      const result = await analyzeResumeAction(profile, fd);
       setAnalysis(result);
     } finally {
       setAnalyzing(false);
@@ -263,7 +266,9 @@ export default function OnboardingWizard({ jobs }: { jobs: Job[] }) {
           </div>
           <p className="mt-5 text-center text-[12px] text-ink-faint">
             {analysis.source === "ai"
-              ? "Analysed live by AI (Gemini)."
+              ? analysis.usedResume
+                ? "Your uploaded resume was read and analysed live by AI (Gemini)."
+                : "Analysed live by AI (Gemini) from your profile — upload a resume for a deeper review."
               : "Demo — analysis is simulated. Add a free GEMINI_API_KEY to enable real AI."}
           </p>
         </div>
@@ -490,7 +495,11 @@ export default function OnboardingWizard({ jobs }: { jobs: Job[] }) {
                 type="file"
                 accept=".pdf,.doc,.docx"
                 className="hidden"
-                onChange={(e) => setResumeName(e.target.files?.[0]?.name)}
+                onChange={(e) => {
+                  const f = e.target.files?.[0] ?? null;
+                  setResumeFile(f);
+                  setResumeName(f?.name);
+                }}
               />
             </div>
 

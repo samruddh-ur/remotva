@@ -21,10 +21,15 @@ function fallbackVerdict(score: number): ResumeAnalysis["verdict"] {
  * the mock engine.
  */
 export async function geminiAnalyzeResume(
-  p: SeekerProfile
+  p: SeekerProfile,
+  resumeText?: string
 ): Promise<ResumeAnalysis> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new Error("GEMINI_API_KEY missing");
+
+  const resumeBlock = resumeText
+    ? `\n\nResume text extracted from the uploaded file — base your analysis primarily on this actual resume:\n"""\n${resumeText}\n"""`
+    : "";
 
   const prompt = `You are an expert technical recruiter reviewing a candidate for remote roles.
 Score how competitive their profile is from 0-100 and give concise, specific, actionable feedback.
@@ -44,7 +49,7 @@ Candidate:
 
 verdict must be exactly one of: "Strong", "Solid", "Promising", "Needs work".
 Give 2-4 strengths, 2-4 improvements, and 2-4 keywords the candidate should add.
-Address the candidate as "you".`;
+Address the candidate as "you".${resumeBlock}`;
 
   const body = {
     contents: [{ parts: [{ text: prompt }] }],
